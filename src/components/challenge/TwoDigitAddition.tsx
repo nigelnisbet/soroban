@@ -5,6 +5,7 @@ import { Soroban } from '../soroban/Soroban';
 interface TwoDigitAdditionProps {
   onBack: () => void;
   onComplete: (time: number) => void;
+  digitMode?: 2 | 4;
 }
 
 function generateTwoDigitAddend(): number {
@@ -12,12 +13,21 @@ function generateTwoDigitAddend(): number {
   return Math.floor(Math.random() * 40) + 10; // 10-49
 }
 
-export function TwoDigitAddition({ onBack, onComplete }: TwoDigitAdditionProps) {
+function generateFourDigitAddend(): number {
+  // Generate 4-digit numbers (1000-4999) to keep sums manageable
+  return Math.floor(Math.random() * 4000) + 1000; // 1000-4999
+}
+
+export function TwoDigitAddition({ onBack, onComplete, digitMode = 2 }: TwoDigitAdditionProps) {
   const totalProblems = 10;
+  const generateAddend = digitMode === 4 ? generateFourDigitAddend : generateTwoDigitAddend;
+  const initialRodCount = digitMode === 4 ? 4 : 2;
 
   const [currentSum, setCurrentSum] = useState(0);
-  const [currentAddend, setCurrentAddend] = useState(() => generateTwoDigitAddend());
-  const [rodCount, setRodCount] = useState(2);
+  const [currentAddend, setCurrentAddend] = useState(() =>
+    digitMode === 4 ? generateFourDigitAddend() : generateTwoDigitAddend()
+  );
+  const [rodCount, setRodCount] = useState(initialRodCount);
   const [displaySum, setDisplaySum] = useState<number | null>(null);
   const [sorobanValue, setSorobanValue] = useState(0);
   const [resetKey, setResetKey] = useState(0);
@@ -45,11 +55,22 @@ export function TwoDigitAddition({ onBack, onComplete }: TwoDigitAdditionProps) 
         setTimeout(() => {
           setDisplaySum(currentAddend);
           setCurrentSum(currentAddend);
-          const newAddend = generateTwoDigitAddend();
+          const newAddend = generateAddend();
           setCurrentAddend(newAddend);
 
-          // Keep at 2 rods for 2-digit addition
-          setRodCount(2);
+          // Expand soroban if sum will exceed current capacity
+          const potentialSum = currentAddend + newAddend;
+          if (potentialSum >= 10000) {
+            setRodCount(5);
+          } else if (potentialSum >= 1000) {
+            setRodCount(4);
+          } else if (potentialSum >= 100) {
+            setRodCount(3);
+          } else if (potentialSum >= 10) {
+            setRodCount(2);
+          } else {
+            setRodCount(1);
+          }
 
           setIsFirstAddend(false);
           setShowFeedback(false);
@@ -86,11 +107,22 @@ export function TwoDigitAddition({ onBack, onComplete }: TwoDigitAdditionProps) 
           setTimeout(() => {
             setDisplaySum(expectedSum);
             setCurrentSum(expectedSum);
-            const newAddend = generateTwoDigitAddend();
+            const newAddend = generateAddend();
             setCurrentAddend(newAddend);
 
-            // Keep at 2 rods for 2-digit addition
-            setRodCount(2);
+            // Expand soroban if sum will exceed current capacity
+            const potentialSum = expectedSum + newAddend;
+            if (potentialSum >= 10000) {
+              setRodCount(5);
+            } else if (potentialSum >= 1000) {
+              setRodCount(4);
+            } else if (potentialSum >= 100) {
+              setRodCount(3);
+            } else if (potentialSum >= 10) {
+              setRodCount(2);
+            } else {
+              setRodCount(1);
+            }
 
             setProblemCount(newProblemCount);
             setShowFeedback(false);

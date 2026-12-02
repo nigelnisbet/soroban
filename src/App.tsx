@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { NumberMatching } from './components/matching/NumberMatching';
 import { SimpleAdditionV2 } from './components/addition/SimpleAdditionV2';
 import { PracticeMode } from './components/practice/PracticeMode';
@@ -8,11 +8,20 @@ import { TwoDigitAddition } from './components/challenge/TwoDigitAddition';
 import { MultiplicationPrototype } from './components/multiplication/MultiplicationPrototype';
 import { ChallengeResults } from './components/challenge/ChallengeResults';
 import { HandTrackingDemo } from './components/demo/HandTrackingDemo';
+import { AnzanTraining } from './components/challenge/AnzanTraining';
 import './App.css';
 
 const APP_VERSION = 'v1.1.0';
 
-type Screen = 'menu' | 'matching' | 'simple-addition' | 'practice' | 'addition' | 'two-digit-addition' | 'multiplication-area' | 'multiplication-symbolic' | 'results' | 'hand-tracking';
+type Screen = 'menu' | 'matching' | 'simple-addition' | 'practice' | 'addition' | 'two-digit-addition' | 'four-digit-addition' | 'anzan-2digit' | 'anzan-4digit' | 'multiplication-area' | 'multiplication-symbolic' | 'results' | 'hand-tracking';
+
+// Mini-level definition
+interface MiniLevel {
+  name: string;
+  startScore: number;
+  description?: string;
+  screen?: Screen;
+}
 
 // Demo curriculum levels
 interface CurriculumLevel {
@@ -20,14 +29,51 @@ interface CurriculumLevel {
   name: string;
   screen: Screen | null;
   implemented: boolean;
+  miniLevels?: MiniLevel[];
 }
 
 const CURRICULUM_LEVELS: CurriculumLevel[] = [
-  { id: 1, name: 'Number Reading/Representation', screen: 'matching', implemented: true },
-  { id: 2, name: 'Simple Addition', screen: 'simple-addition', implemented: true },
+  {
+    id: 1,
+    name: 'Number Reading/Representation',
+    screen: 'matching',
+    implemented: true,
+    miniLevels: [
+      { name: 'Visual Intro (1-4)', startScore: 0 },
+      { name: 'Visual Singles (1-9)', startScore: 3 },
+      { name: 'Visual Doubles Intro (10-15)', startScore: 10 },
+      { name: 'Visual Doubles (3-18)', startScore: 14 },
+      { name: 'Symbolic Singles (1-9)', startScore: 20 },
+      { name: 'Symbolic Doubles Intro (10-15)', startScore: 30 },
+      { name: 'Symbolic Doubles (10-18)', startScore: 34 },
+      { name: 'Mastery Mix (1-18)', startScore: 40 },
+    ]
+  },
+  {
+    id: 2,
+    name: 'Simple Addition',
+    screen: 'simple-addition',
+    implemented: true,
+    miniLevels: [
+      { name: 'Single-Digit Sums (2-9)', startScore: 0 },
+      { name: 'Two-Digit Sums (10-18)', startScore: 10 },
+      { name: 'Mixed Fluency (2-18)', startScore: 20 },
+    ]
+  },
   { id: 3, name: '5s Complements', screen: null, implemented: false },
   { id: 4, name: '10s Complements', screen: null, implemented: false },
-  { id: 5, name: 'Multi-digit Addition', screen: 'two-digit-addition', implemented: true },
+  {
+    id: 5,
+    name: 'Multi-digit Addition',
+    screen: null,
+    implemented: true,
+    miniLevels: [
+      { name: '2-Digit Addition', startScore: 0, screen: 'two-digit-addition' as Screen },
+      { name: '4-Digit Addition', startScore: 0, screen: 'four-digit-addition' as Screen },
+      { name: 'Anzan (2-Digit)', startScore: 0, screen: 'anzan-2digit' as Screen },
+      { name: 'Anzan (4-Digit)', startScore: 0, screen: 'anzan-4digit' as Screen },
+    ]
+  },
   { id: 6, name: 'Subtraction', screen: null, implemented: false },
   { id: 7, name: 'Multiplication', screen: 'multiplication-symbolic', implemented: true },
   { id: 8, name: 'Division', screen: null, implemented: false },
@@ -37,6 +83,9 @@ function App() {
   const [screen, setScreen] = useState<Screen>('menu');
   const [completionTime, setCompletionTime] = useState(0);
   const [activeLevel, setActiveLevel] = useState<number | null>(null);
+  const [expandedLevels, setExpandedLevels] = useState<Set<number>>(new Set());
+  const [initialScore, setInitialScore] = useState<number>(0);
+  const [lastChallengeScreen, setLastChallengeScreen] = useState<Screen>('two-digit-addition');
 
   useEffect(() => {
     // Check URL parameters for demo mode
@@ -153,64 +202,188 @@ function App() {
             const [color1, color2] = getLevelColor(level.id);
             const isActive = activeLevel === null || activeLevel === level.id;
             const isClickable = isActive && level.implemented;
+            const isExpanded = expandedLevels.has(level.id);
+            const hasMiniLevels = level.miniLevels && level.miniLevels.length > 0;
 
             return (
-              <motion.button
-                key={level.id}
-                onClick={() => {
-                  if (isClickable && level.screen) {
-                    setScreen(level.screen);
-                  }
-                }}
-                disabled={!isClickable}
-                style={{
-                  padding: '20px 32px',
-                  fontSize: 22,
-                  fontWeight: 'bold',
-                  color: isClickable ? 'white' : '#888',
-                  background: isClickable
-                    ? `linear-gradient(135deg, ${color1} 0%, ${color2} 100%)`
-                    : 'linear-gradient(135deg, #D0D0D0 0%, #B0B0B0 100%)',
-                  border: 'none',
-                  borderRadius: 12,
-                  cursor: isClickable ? 'pointer' : 'not-allowed',
-                  boxShadow: isClickable
-                    ? `0 4px 12px ${color1}40`
-                    : '0 2px 6px rgba(0,0,0,0.1)',
-                  opacity: isClickable ? 1 : 0.5,
-                  textAlign: 'left',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 16,
-                  position: 'relative',
-                }}
-                whileHover={isClickable ? { scale: 1.02 } : {}}
-                whileTap={isClickable ? { scale: 0.98 } : {}}
-              >
-                <span
-                  style={{
-                    fontSize: 28,
-                    fontWeight: 'bold',
-                    opacity: 0.8,
-                    minWidth: 40,
-                  }}
-                >
-                  {level.id}
-                </span>
-                <span style={{ flex: 1 }}>{level.name}</span>
-                {!level.implemented && (
-                  <span
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 'normal',
-                      opacity: 0.7,
-                      fontStyle: 'italic',
+              <div key={level.id} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {/* Main Level Button */}
+                <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
+                  <motion.button
+                    onClick={() => {
+                      if (isClickable) {
+                        setInitialScore(0);
+                        // If level has mini-levels but no main screen, expand instead of navigating
+                        if (!level.screen && hasMiniLevels) {
+                          setExpandedLevels(prev => {
+                            const next = new Set(prev);
+                            next.add(level.id);
+                            return next;
+                          });
+                        } else if (level.screen) {
+                          setLastChallengeScreen(level.screen);
+                          setScreen(level.screen);
+                        }
+                      }
                     }}
+                    disabled={!isClickable}
+                    style={{
+                      flex: 1,
+                      padding: '20px 32px',
+                      fontSize: 22,
+                      fontWeight: 'bold',
+                      color: isClickable ? 'white' : '#888',
+                      background: isClickable
+                        ? `linear-gradient(135deg, ${color1} 0%, ${color2} 100%)`
+                        : 'linear-gradient(135deg, #D0D0D0 0%, #B0B0B0 100%)',
+                      border: 'none',
+                      borderRadius: 12,
+                      cursor: isClickable ? 'pointer' : 'not-allowed',
+                      boxShadow: isClickable
+                        ? `0 4px 12px ${color1}40`
+                        : '0 2px 6px rgba(0,0,0,0.1)',
+                      opacity: isClickable ? 1 : 0.5,
+                      textAlign: 'left',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 16,
+                      position: 'relative',
+                    }}
+                    whileHover={isClickable ? { scale: 1.02 } : {}}
+                    whileTap={isClickable ? { scale: 0.98 } : {}}
                   >
-                    Coming Soon
-                  </span>
-                )}
-              </motion.button>
+                    <span
+                      style={{
+                        fontSize: 28,
+                        fontWeight: 'bold',
+                        opacity: 0.8,
+                        minWidth: 40,
+                      }}
+                    >
+                      {level.id}
+                    </span>
+                    <span style={{ flex: 1 }}>{level.name}</span>
+                    {level.id === 5 && level.implemented && (
+                      <span
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          fontSize: 14,
+                          opacity: 0.9,
+                        }}
+                      >
+                        <span style={{ fontSize: 20 }}>⏱</span>
+                        <span style={{ fontSize: 12, fontWeight: 'normal' }}>Timed</span>
+                      </span>
+                    )}
+                    {!level.implemented && (
+                      <span
+                        style={{
+                          fontSize: 14,
+                          fontWeight: 'normal',
+                          opacity: 0.7,
+                          fontStyle: 'italic',
+                        }}
+                      >
+                        Coming Soon
+                      </span>
+                    )}
+                  </motion.button>
+
+                  {/* Expand/Collapse Button */}
+                  {hasMiniLevels && isClickable && (
+                    <motion.button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setExpandedLevels(prev => {
+                          const next = new Set(prev);
+                          if (next.has(level.id)) {
+                            next.delete(level.id);
+                          } else {
+                            next.add(level.id);
+                          }
+                          return next;
+                        });
+                      }}
+                      style={{
+                        width: 56,
+                        padding: '20px 0',
+                        fontSize: 28,
+                        fontWeight: 'bold',
+                        color: 'white',
+                        background: `linear-gradient(135deg, ${color1} 0%, ${color2} 100%)`,
+                        border: 'none',
+                        borderRadius: 12,
+                        cursor: 'pointer',
+                        boxShadow: `0 4px 12px ${color1}40`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      {isExpanded ? '−' : '+'}
+                    </motion.button>
+                  )}
+                </div>
+
+                {/* Mini-Levels List */}
+                <AnimatePresence>
+                  {isExpanded && hasMiniLevels && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 8,
+                        paddingLeft: 48,
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {level.miniLevels!.map((miniLevel, idx) => (
+                        <motion.button
+                          key={idx}
+                          onClick={() => {
+                            const targetScreen = miniLevel.screen || level.screen;
+                            if (targetScreen) {
+                              setInitialScore(miniLevel.startScore);
+                              setLastChallengeScreen(targetScreen);
+                              setScreen(targetScreen);
+                            }
+                          }}
+                          style={{
+                            padding: '12px 20px',
+                            fontSize: 16,
+                            fontWeight: 'normal',
+                            color: 'white',
+                            background: `linear-gradient(135deg, ${color1}CC 0%, ${color2}CC 100%)`,
+                            border: 'none',
+                            borderRadius: 8,
+                            cursor: 'pointer',
+                            boxShadow: `0 2px 8px ${color1}30`,
+                            textAlign: 'left',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 12,
+                          }}
+                          whileHover={{ scale: 1.01, x: 4 }}
+                          whileTap={{ scale: 0.98 }}
+                        >
+                          <span style={{ opacity: 0.7, fontSize: 14 }}>
+                            {level.id}.{idx + 1}
+                          </span>
+                          <span style={{ flex: 1 }}>{miniLevel.name}</span>
+                        </motion.button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             );
           })}
         </div>
@@ -233,11 +406,11 @@ function App() {
   }
 
   if (screen === 'matching') {
-    return <NumberMatching onBack={() => setScreen('menu')} />;
+    return <NumberMatching onBack={() => setScreen('menu')} initialScore={initialScore} />;
   }
 
   if (screen === 'simple-addition') {
-    return <SimpleAdditionV2 onBack={() => setScreen('menu')} />;
+    return <SimpleAdditionV2 onBack={() => setScreen('menu')} initialScore={initialScore} />;
   }
 
   if (screen === 'practice') {
@@ -250,6 +423,49 @@ function App() {
         onBack={() => setScreen('menu')}
         onComplete={(time) => {
           setCompletionTime(time);
+          setLastChallengeScreen('two-digit-addition');
+          setScreen('results');
+        }}
+      />
+    );
+  }
+
+  if (screen === 'four-digit-addition') {
+    return (
+      <TwoDigitAddition
+        digitMode={4}
+        onBack={() => setScreen('menu')}
+        onComplete={(time) => {
+          setCompletionTime(time);
+          setLastChallengeScreen('four-digit-addition');
+          setScreen('results');
+        }}
+      />
+    );
+  }
+
+  if (screen === 'anzan-2digit') {
+    return (
+      <AnzanTraining
+        digitMode={2}
+        onBack={() => setScreen('menu')}
+        onComplete={(time) => {
+          setCompletionTime(time);
+          setLastChallengeScreen('anzan-2digit');
+          setScreen('results');
+        }}
+      />
+    );
+  }
+
+  if (screen === 'anzan-4digit') {
+    return (
+      <AnzanTraining
+        digitMode={4}
+        onBack={() => setScreen('menu')}
+        onComplete={(time) => {
+          setCompletionTime(time);
+          setLastChallengeScreen('anzan-4digit');
           setScreen('results');
         }}
       />
@@ -293,7 +509,7 @@ function App() {
       <ChallengeResults
         time={completionTime}
         onBack={() => setScreen('menu')}
-        onRetry={() => setScreen('addition')}
+        onRetry={() => setScreen(lastChallengeScreen)}
       />
     );
   }

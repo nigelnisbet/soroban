@@ -1,0 +1,157 @@
+      {/* Main Content Area */}
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          position: 'relative',
+          padding: '40px 20px',
+        }}
+      >
+        {/* Top Area - Cloud and Addend */}
+        <div
+          style={{
+            height: 120,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 10,
+          }}
+        >
+          {/* Problem number for first phase */}
+          {phase === 'first-addend' && (
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              style={{
+                fontSize: 72,
+                fontWeight: 'bold',
+                color: '#2D1810',
+                textAlign: 'center',
+              }}
+            >
+              {firstAddend}
+            </motion.div>
+          )}
+
+          {/* Cloud animation */}
+          <AnimatePresence>
+            {(phase === 'cloud-rising' || phase === 'showing-addend' || phase === 'ready-for-sum') && (
+              <motion.div
+                initial={{ opacity: 0, y: 200, scale: 1 }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  scaleY: phase === 'cloud-rising' ? 1 : 0.4,
+                  scaleX: phase === 'cloud-rising' ? 1 : 0.8,
+                }}
+                transition={{
+                  opacity: { duration: 0.4 },
+                  y: { duration: 0.6, delay: 0.4 },
+                  scaleY: { duration: 0.6, delay: 0.4 },
+                  scaleX: { duration: 0.6, delay: 0.4 },
+                }}
+              >
+                <Cloud width={200} height={100} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Addend */}
+          {(phase === 'showing-addend' || phase === 'ready-for-sum') && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+              style={{
+                fontSize: 48,
+                fontWeight: 'bold',
+                color: '#2D1810',
+              }}
+            >
+              + {secondAddend}
+            </motion.div>
+          )}
+        </div>
+
+        {/* Center Area - Soroban (fixed position) */}
+        <div>
+          {/* Soroban that fades out */}
+          <AnimatePresence>
+            {(phase === 'first-addend' || phase === 'fading-out') && (
+              <motion.div
+                initial={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                style={{
+                  transition: 'filter 0.15s ease',
+                  filter: showFeedback
+                    ? isCorrect
+                      ? 'drop-shadow(0 0 20px rgba(76, 175, 80, 0.8))'
+                      : 'drop-shadow(0 0 20px rgba(244, 67, 54, 0.8))'
+                    : 'none',
+                }}
+              >
+                <Soroban
+                  rodCount={rodCount}
+                  initialValue={0}
+                  onValueChange={setSorobanValue}
+                  key={resetKey}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* New soroban that fades in */}
+          {phase === 'ready-for-sum' && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4 }}
+              style={{
+                transition: 'filter 0.15s ease',
+                filter: showFeedback
+                  ? isCorrect
+                    ? 'drop-shadow(0 0 20px rgba(76, 175, 80, 0.8))'
+                    : 'drop-shadow(0 0 20px rgba(244, 67, 54, 0.8))'
+                  : 'none',
+              }}
+            >
+              <Soroban
+                rodCount={rodCount}
+                initialValue={0}
+                onValueChange={setSorobanValue}
+                key={resetKey}
+              />
+            </motion.div>
+          )}
+        </div>
+
+        {/* Bottom Area - Go Button */}
+        <div style={{ height: 100, display: 'flex', alignItems: 'center' }}>
+          <motion.button
+            onClick={handleGo}
+            style={{
+              padding: '20px 60px',
+              fontSize: 32,
+              fontWeight: 'bold',
+              color: 'white',
+              background: 'linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%)',
+              border: 'none',
+              borderRadius: 16,
+              cursor: 'pointer',
+              boxShadow: '0 6px 20px rgba(76,175,80,0.4)',
+            }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            GO
+          </motion.button>
+        </div>
+      </div>
+    </div>
+  );
+}

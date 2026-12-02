@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Why MIND Should Build a Soroban</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 1200px;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 4.5rem;
+      font-weight: 700;
+      margin-bottom: 4rem;
+      line-height: 1.2;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+
+    .soroban-container {
+      display: inline-block;
+      background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      border: 8px solid #5D2E0F;
+    }
+
+    .soroban {
+      display: flex;
+      gap: 8px;
+      background: #F5DEB3;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: inset 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .rod {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+
+    .divider {
+      width: 100%;
+      height: 3px;
+      background: #5D2E0F;
+      margin: 8px 0;
+      border-radius: 2px;
+    }
+
+    .heaven-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 80px;
+      justify-content: flex-end;
+    }
+
+    .earth-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 200px;
+      justify-content: flex-start;
+    }
+
+    .bead {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .bead.heaven {
+      background: linear-gradient(135deg, #654321 0%, #3E2723 100%);
+      border: 3px solid #2C1810;
+    }
+
+    .bead.earth {
+      background: linear-gradient(135deg, #D4A574 0%, #8B6914 100%);
+      border: 3px solid #6B5344;
+    }
+
+    .bead.active {
+      filter: brightness(1.2);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+    }
+
+    .bead.inactive {
+      opacity: 0.4;
+    }
+
+    .bar {
+      width: 6px;
+      height: 100%;
+      background: #5D2E0F;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: -1;
+      top: 0;
+      border-radius: 3px;
+    }
+
+    .number-display {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      font-size: 4rem;
+      font-weight: 700;
+      margin-top: 3rem;
+      color: #FFD700;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .digit {
+      width: 68px;
+      text-align: center;
+    }
+
+    .place-labels {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 1rem;
+      font-size: 1.2rem;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .place-label {
+      width: 68px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 3rem; }
+      .bead { width: 40px; height: 40px; }
+      .number-display { font-size: 2.5rem; }
+      .place-label { width: 48px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Why MIND Should Build a Soroban</h1>
+
+    <div class="soroban-container">
+      <div class="soroban">
+        <!-- Ten Thousands Rod (3) -->
+        <div class="rod">
+          <div class="bar"></div>
+          <div class="heaven-section">
+            <div class="bead heaven inactive"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="earth-section">
+            <div class="bead earth active"></div>
+            <div class="bead earth active"></div>
+            <div class="bead earth active"></div>
+            <div class="bead earth inactive"></div>
+          </div>
+        </div>
+
+        <!-- Thousands Rod (2) -->
+        <div class="rod">
+          <div class="bar"></div>
+          <div class="heaven-section">
+            <div class="bead heaven inactive"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="earth-section">
+            <div class="bead earth active"></div>
+            <div class="bead earth active"></div>
+            <div class="bead earth inactive"></div>
+            <div class="bead earth inactive"></div>
+          </div>
+        </div>
+
+        <!-- Hundreds Rod (7) -->
+        <div class="rod">
+          <div class="bar"></div>
+          <div class="heaven-section">
+            <div class="bead heaven active"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="earth-section">
+            <div class="bead earth active"></div>
+            <div class="bead earth active"></div>
+            <div class="bead earth inactive"></div>
+            <div class="bead earth inactive"></div>
+          </div>
+        </div>
+
+        <!-- Tens Rod (1) -->
+        <div class="rod">
+          <div class="bar"></div>
+          <div class="heaven-section">
+            <div class="bead heaven inactive"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="earth-section">
+            <div class="bead earth active"></div>
+            <div class="bead earth inactive"></div>
+            <div class="bead earth inactive"></div>
+            <div class="bead earth inactive"></div>
+          </div>
+        </div>
+
+        <!-- Ones Rod (9) -->
+        <div class="rod">
+          <div class="bar"></div>
+          <div class="heaven-section">
+            <div class="bead heaven active"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="earth-section">
+            <div class="bead earth active"></div>
+            <div class="bead earth active"></div>
+            <div class="bead earth active"></div>
+            <div class="bead earth active"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="number-display">
+      <div class="digit">3</div>
+      <div class="digit">2</div>
+      <div class="digit">7</div>
+      <div class="digit">1</div>
+      <div class="digit">9</div>
+    </div>
+
+    <div class="place-labels">
+      <div class="place-label">10,000s</div>
+      <div class="place-label">1,000s</div>
+      <div class="place-label">100s</div>
+      <div class="place-label">10s</div>
+      <div class="place-label">1s</div>
+    </div>
+  </div>
+
+</body>
+</html>

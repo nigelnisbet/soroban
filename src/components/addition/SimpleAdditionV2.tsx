@@ -8,6 +8,7 @@ import { SimpleAdditionFeedbackTwo } from './SimpleAdditionFeedbackTwo';
 
 interface SimpleAdditionV2Props {
   onBack: () => void;
+  initialScore?: number;
 }
 
 // Static bead component - rendered at soroban position with full opacity (for beads that haven't flown yet or ghosts)
@@ -191,7 +192,7 @@ function FlyingBead({
   );
 }
 
-export function SimpleAdditionV2({ onBack }: SimpleAdditionV2Props) {
+export function SimpleAdditionV2({ onBack, initialScore = 0 }: SimpleAdditionV2Props) {
   const [sorobanValue, setSorobanValue] = useState(0);
   const [onesValue, setOnesValue] = useState(0); // For two-soroban mode
   const [tensValue, setTensValue] = useState(0); // For two-soroban mode
@@ -199,7 +200,7 @@ export function SimpleAdditionV2({ onBack }: SimpleAdditionV2Props) {
   const [tensRodStates, setTensRodStates] = useState<RodState[]>([]);
   const [onesRodStates, setOnesRodStates] = useState<RodState[]>([]);
   const [resetKey, setResetKey] = useState(0);
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(initialScore);
   const [countingBoxValue, setCountingBoxValue] = useState<number | null>(null);
   const sorobanRef = useRef<HTMLDivElement>(null);
   const tensSorobanRef = useRef<HTMLDivElement>(null);

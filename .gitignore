@@ -23,3 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 ios/
+
+# native build archives
+build/
+*.backup

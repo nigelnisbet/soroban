@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 interface ChallengeResultsProps {
@@ -29,8 +29,15 @@ function formatTime(ms: number): string {
 export function ChallengeResults({ time, onBack, onRetry }: ChallengeResultsProps) {
   const [topTimes, setTopTimes] = useState<TimeRecord[]>([]);
   const [rank, setRank] = useState<number>(0);
+  const hasSaved = useRef(false);
 
   useEffect(() => {
+    // Prevent double-save from React StrictMode
+    if (hasSaved.current) {
+      return;
+    }
+    hasSaved.current = true;
+
     // Load existing times
     const stored = localStorage.getItem(STORAGE_KEY);
     const times: TimeRecord[] = stored ? JSON.parse(stored) : [];
@@ -42,12 +49,14 @@ export function ChallengeResults({ time, onBack, onRetry }: ChallengeResultsProp
     };
     times.push(newRecord);
 
-    // Sort and keep top 5
+    // Sort by time
     times.sort((a, b) => a.time - b.time);
-    const top5 = times.slice(0, 5);
 
-    // Find rank of current time
+    // Find rank before truncating
     const currentRank = times.findIndex(t => t.time === time && t.date === newRecord.date) + 1;
+
+    // Keep top 5
+    const top5 = times.slice(0, 5);
 
     // Save top 5
     localStorage.setItem(STORAGE_KEY, JSON.stringify(top5));

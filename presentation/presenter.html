@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presenter View - Soroban Research</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a2e;
+      color: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: #16213e;
+      padding: 20px;
+      border-bottom: 2px solid #0f3460;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .session-info {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .session-code {
+      font-size: 24px;
+      font-weight: bold;
+      color: #00d9ff;
+      background: rgba(0, 217, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 8px;
+    }
+
+    .participant-count {
+      font-size: 18px;
+      color: #4ade80;
+    }
+
+    .main-content {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .preview-panel {
+      flex: 2;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .preview-container {
+      background: #16213e;
+      border-radius: 12px;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-frame {
+      flex: 1;
+      border: 2px solid #0f3460;
+      border-radius: 8px;
+      background: white;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .control-btn {
+      background: #00d9ff;
+      color: #1a1a2e;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .control-btn:hover {
+      background: #00b8d4;
+      transform: scale(1.05);
+    }
+
+    .control-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .control-btn.danger {
+      background: #ef4444;
+      color: white;
+    }
+
+    .control-btn.success {
+      background: #4ade80;
+      color: #1a1a2e;
+    }
+
+    .sidebar {
+      width: 350px;
+      background: #16213e;
+      border-left: 2px solid #0f3460;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .sidebar h3 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #00d9ff;
+    }
+
+    .participant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .participant-item {
+      background: rgba(0, 217, 255, 0.1);
+      padding: 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .participant-name {
+      font-size: 14px;
+    }
+
+    .participant-slide {
+      font-size: 12px;
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.1);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .slide-indicator {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #00d9ff;
+      margin-bottom: 12px;
+    }
+
+    .start-session {
+      text-align: center;
+      padding: 40px;
+    }
+
+    .start-btn {
+      background: #4ade80;
+      color: #1a1a2e;
+      border: none;
+      padding: 16px 32px;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .start-btn:hover {
+      background: #22c55e;
+      transform: scale(1.05);
+    }
+
+    .qr-section {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .qr-code {
+      width: 200px;
+      height: 200px;
+      background: white;
+      margin: 20px auto;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a1a2e;
+      font-size: 14px;
+    }
+
+    .join-url {
+      color: #00d9ff;
+      font-size: 14px;
+      word-break: break-all;
+      background: rgba(0, 217, 255, 0.1);
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="session-info">
+      <h1>Presenter View</h1>
+      <div class="session-code" id="sessionCode">Loading...</div>
+      <div class="participant-count" id="participantCount">0 participants</div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="preview-panel">
+      <div class="preview-container">
+        <div class="slide-indicator" id="slideIndicator">Slide 1 / 21</div>
+        <div class="preview-frame">
+          <iframe id="presentationFrame" src="index.html#slide-1"></iframe>
+        </div>
+        <div class="controls">
+          <button class="control-btn" id="prevBtn" onclick="previousSlide()">← Previous</button>
+          <button class="control-btn success" id="broadcastBtn" onclick="broadcastCurrentSlide()">📢 Broadcast to All</button>
+          <button class="control-btn" id="nextBtn" onclick="nextSlide()">Next →</button>
+        </div>
+      </div>
+
+      <div class="qr-section" id="qrSection" style="display: none;">
+        <h3>Audience Join Link:</h3>
+        <div class="qr-code">QR Code Here<br>(use QR generator)</div>
+        <div class="join-url" id="joinUrl"></div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <h3>Connected Participants</h3>
+      <div class="participant-list" id="participantList">
+        <div style="color: #888; font-size: 14px; text-align: center; padding: 20px;">
+          No participants yet. Share the session code!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // Firebase configuration (same as your interactive-presentations app)
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+    import { getDatabase, ref, set, onValue, update } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyALHOftrFMc8iELsW5BRzT6fUz_qofRSuw",
+      authDomain: "class-session-games.firebaseapp.com",
+      databaseURL: "https://class-session-games-default-rtdb.firebaseio.com",
+      projectId: "class-session-games",
+      storageBucket: "class-session-games.firebasestorage.app",
+      messagingSenderId: "528175934275",
+      appId: "1:528175934275:web:1c10fb554988405f639df6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+
+    let currentSlide = 1;
+    let sessionCode = null;
+    let participants = {};
+
+    // Generate session code
+    function generateSessionCode() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    // Initialize session
+    async function initSession() {
+      sessionCode = generateSessionCode();
+      document.getElementById('sessionCode').textContent = sessionCode;
+
+      // Create session in Firebase
+      await set(ref(database, `presentation-sessions/${sessionCode}`), {
+        id: `session_${Date.now()}`,
+        presentationId: 'soroban-research-2026',
+        currentSlide: 1,
+        totalSlides: 21,
+        status: 'active',
+        createdAt: Date.now()
+      });
+
+      // Listen for participant updates
+      onValue(ref(database, `presentation-sessions/${sessionCode}/participants`), (snapshot) => {
+        const data = snapshot.val();
+        participants = data || {};
+        updateParticipantList();
+      });
+
+      // Show QR section
+      const joinUrl = `${window.location.origin}${window.location.pathname.replace('presenter.html', 'viewer.html')}?code=${sessionCode}`;
+      document.getElementById('joinUrl').textContent = joinUrl;
+      document.getElementById('qrSection').style.display = 'block';
+    }
+
+    // Update participant list display
+    function updateParticipantList() {
+      const listEl = document.getElementById('participantList');
+      const participantArray = Object.entries(participants).filter(([id, p]) => p.isActive);
+
+      document.getElementById('participantCount').textContent =
+        `${participantArray.length} participant${participantArray.length !== 1 ? 's' : ''}`;
+
+      if (participantArray.length === 0) {
+        listEl.innerHTML = '<div style="color: #888; font-size: 14px; text-align: center; padding: 20px;">No participants yet. Share the session code!</div>';
+        return;
+      }
+
+      listEl.innerHTML = participantArray.map(([id, p]) => `
+        <div class="participant-item">
+          <span class="participant-name">${p.name || 'Anonymous'}</span>
+          <span class="participant-slide">Slide ${p.currentSlide || 1}</span>
+        </div>
+      `).join('');
+    }
+
+    // Navigate slides
+    window.nextSlide = function() {
+      if (currentSlide < 21) {
+        currentSlide++;
+        updateSlide();
+      }
+    };
+
+    window.previousSlide = function() {
+      if (currentSlide > 1) {
+        currentSlide--;
+        updateSlide();
+      }
+    };
+
+    function updateSlide() {
+      document.getElementById('presentationFrame').src = `index.html#slide-${currentSlide}`;
+      document.getElementById('slideIndicator').textContent = `Slide ${currentSlide} / 21`;
+
+      // Update button states
+      document.getElementById('prevBtn').disabled = currentSlide === 1;
+      document.getElementById('nextBtn').disabled = currentSlide === 21;
+    }
+
+    // Broadcast current slide to all participants
+    window.broadcastCurrentSlide = async function() {
+      if (!sessionCode) return;
+
+      await update(ref(database, `presentation-sessions/${sessionCode}`), {
+        currentSlide: currentSlide
+      });
+
+      // Visual feedback
+      const btn = document.getElementById('broadcastBtn');
+      const originalText = btn.textContent;
+      btn.textContent = '✓ Broadcasted!';
+      setTimeout(() => {
+        btn.textContent = originalText;
+      }, 1000);
+    };
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        previousSlide();
+      } else if (e.key === 'b' || e.key === 'B') {
+        e.preventDefault();
+        broadcastCurrentSlide();
+      }
+    });
+
+    // Initialize on load
+    initSession();
+  </script>
+
+</body>
+</html>

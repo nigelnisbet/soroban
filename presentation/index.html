@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soroban Learning - Research Presentation</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .slide-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .slide {
+      display: none;
+      max-width: 1200px;
+      width: 100%;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    h3 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      font-weight: 500;
+      color: #ffd700;
+    }
+
+    p, li {
+      font-size: 1.5rem;
+      line-height: 1.8;
+      margin-bottom: 0.8rem;
+    }
+
+    .subtitle {
+      font-size: 2rem;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 2rem;
+    }
+
+    .emphasis {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #ffd700;
+      margin: 1.5rem 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #ffd700;
+    }
+
+    .stat-label {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    li {
+      margin-bottom: 1rem;
+      padding-left: 2rem;
+      position: relative;
+    }
+
+    li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #4ade80;
+      font-weight: bold;
+      font-size: 1.8rem;
+    }
+
+    .checkmark {
+      color: #4ade80;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .xmark {
+      color: #ef4444;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .navigation {
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      display: flex;
+      gap: 1rem;
+      z-index: 1000;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      color: white;
+      padding: 1rem 2rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.05);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .slide-number {
+      position: fixed;
+      bottom: 40px;
+      left: 40px;
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .highlight-box {
+      background: rgba(255, 215, 0, 0.2);
+      border-left: 4px solid #ffd700;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      border-radius: 4px;
+    }
+
+    .quote {
+      font-style: italic;
+      font-size: 1.8rem;
+      color: rgba(255, 255, 255, 0.95);
+      padding: 1.5rem;
+      border-left: 4px solid #ffd700;
+      margin: 1.5rem 0;
+    }
+
+    .center-text {
+      text-align: center;
+    }
+
+    .pause-text {
+      color: rgba(255, 255, 255, 0.6);
+      font-style: italic;
+      font-size: 1.3rem;
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .column-header {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #ffd700;
+    }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 2.5rem; }
+      h2 { font-size: 2rem; }
+      h3 { font-size: 1.5rem; }
+      p, li { font-size: 1.2rem; }
+      .emphasis { font-size: 1.8rem; }
+      .stat-number { font-size: 2rem; }
+      .two-column { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slide-container">
+
+    <!-- Slide 1 -->
+    <div class="slide active">
+      <div class="center-text">
+        <h1>Soroban Learning</h1>
+        <p class="subtitle">Ancient Tool. Modern Science. Revolutionary Pedagogy.</p>
+        <div style="margin-top: 4rem;">
+          <p>• Interactive Demo</p>
+          <p>• Research Findings</p>
+          <p>• Product Vision</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide">
+      <div class="center-text">
+        <h2>The Question Everyone Asks</h2>
+        <p class="emphasis" style="margin-top: 3rem;">
+          "Isn't the abacus just an<br>old-fashioned calculator?"
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide">
+      <h2>What the Science Actually Shows</h2>
+      <h3>134+ Studies on PubMed Alone</h3>
+      <div class="highlight-box">
+        <p style="font-size: 1.6rem; font-weight: 600;">Key Finding:</p>
+        <p class="quote">"Enhances bilateral superior parietal lobule functional connectivity"</p>
+      </div>
+      <p class="emphasis">Translation: Soroban training rewires spatial processing regions of the brain</p>
+      <p style="margin-top: 2rem; font-size: 1.8rem;">Not about calculation speed.</p>
+      <p style="font-size: 1.8rem; color: #ffd700; font-weight: 600;">About building visual-spatial working memory.</p>
+    </div>
+
+    <!-- Slide 5 -->
+    <div class="slide">
+      <h2>The Brain Changes Are Real</h2>
+      <h3>Neuroscience Evidence:</h3>
+      <ul>
+        <li>Measurable structural changes in brain imaging</li>
+        <li>Enhanced visuospatial working memory in children</li>
+        <li>Creates "automatic processing" through spatial patterns</li>
+        <li>Changes persist after training ends</li>
+        <li>18 studies published in 2025 alone (growing field)</li>
+      </ul>
+      <p class="emphasis" style="margin-top: 2rem;">This isn't pseudoscience. It's neuroscience.</p>
+    </div>
+
+    <!-- Slide 6 -->
+    <div class="slide">
+      <h2>Why High-Performing Countries Use This</h2>
+      <h3>International Context:</h3>
+      <div class="highlight-box">
+        <p style="font-size: 1.8rem; font-weight: 600; margin-bottom: 1rem;">Countries with widespread soroban training:</p>
+        <p>Singapore • Japan • Korea • China</p>
+      </div>
+      <p style="font-size: 1.8rem; margin-top: 2rem;">What do they all have in common?</p>
+      <p class="emphasis">Top performers in international math assessments</p>
+      <p style="font-size: 1.8rem; margin-top: 1.5rem;">They're not using it as a calculator.</p>
+      <p style="font-size: 1.8rem; color: #ffd700; font-weight: 600;">They're using it to develop spatial reasoning.</p>
+    </div>
+
+    <!-- Slide 7 -->
+    <div class="slide">
+      <h2>The Foundation: Complements</h2>
+      <h3>The Gateway Skill Nobody Talks About</h3>
+      <div class="highlight-box">
+        <p style="font-size: 1.6rem; font-weight: 600;">5s Complements: How beads combine to make 5</p>
+        <p>• 1 + 4 = 5</p>
+        <p>• 2 + 3 = 5</p>
+        <p>• Understanding spatial relationships</p>
+      </div>
+      <div class="highlight-box">
+        <p style="font-size: 1.6rem; font-weight: 600;">10s Complements: "Making Ten" strategy</p>
+        <p>• 7 + 3 = 10</p>
+        <p>• 8 + 2 = 10</p>
+        <p>• Foundation for all carrying/borrowing</p>
+      </div>
+      <p class="emphasis">Universal finding: You cannot skip this step.</p>
+    </div>
+
+    <!-- Slide 8 -->
+    <div class="slide">
+      <h2>It Works for EVERYONE</h2>
+      <h3>Proven Effective Across All Populations</h3>
+      <ul style="font-size: 1.3rem;">
+        <li><strong>Visually Impaired:</strong> 196 teachers surveyed - "Promotes autonomy and empowerment"</li>
+        <li><strong>Learning Differences:</strong> "Develops higher psychological functions"</li>
+        <li><strong>English Language Learners:</strong> Visual/spatial transcends language barriers</li>
+        <li><strong>General Education:</strong> "Significant difference in finish time" (Indonesian study)</li>
+        <li><strong>Gifted Students:</strong> Competition-level mental calculation provides endless ceiling</li>
+      </ul>
+      <p class="emphasis" style="margin-top: 1.5rem;">Meta-insight: Few interventions work this universally.</p>
+    </div>
+
+    <!-- Slide 9 -->
+    <div class="slide">
+      <h2>The Progression That Works</h2>
+      <h3>Multi-Sensory Learning (Non-Negotiable)</h3>
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Phase 1</div>
+          <p style="font-size: 1.3rem; margin-top: 0.5rem;">Physical Manipulation</p>
+          <p style="font-size: 1.1rem;">Touch, see, feel the beads</p>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Phase 2</div>
+          <p style="font-size: 1.3rem; margin-top: 0.5rem;">Visual + Audio</p>
+          <p style="font-size: 1.1rem;">"Speaking activates the brain"</p>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Phase 3</div>
+          <p style="font-size: 1.3rem; margin-top: 0.5rem;">Mental Visualization</p>
+          <p style="font-size: 1.1rem;">Internal soroban imagery</p>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Phase 4</div>
+          <p style="font-size: 1.3rem; margin-top: 0.5rem;">Pure Mental (Anzan)</p>
+          <p style="font-size: 1.1rem;">Competition-level mental math</p>
+        </div>
+      </div>
+      <p class="emphasis">You can't skip steps. The progression IS the benefit.</p>
+    </div>
+
+    <!-- Slide 10 -->
+    <div class="slide">
+      <h2>The US Education Irony</h2>
+      <h3>What US Schools Say They Want:</h3>
+      <ul>
+        <li>Growth mindset</li>
+        <li>Spatial reasoning development</li>
+        <li>"Number sense" over rote memorization</li>
+        <li>Manipulatives for concrete learning</li>
+        <li>Visual/spatial problem-solving</li>
+      </ul>
+      <p class="emphasis" style="margin-top: 2rem;">Soroban provides ALL of these.</p>
+      <p style="font-size: 1.8rem; margin-top: 1rem;">But it's dismissed as "old-fashioned."</p>
+    </div>
+
+    <!-- Slide 11 -->
+    <div class="slide">
+      <h2>The Gap in Current Solutions</h2>
+      <h3>Traditional Soroban Training (Everywhere):</h3>
+      <p style="font-size: 1.6rem; font-weight: 600; margin-bottom: 1rem;">Feedback Model:</p>
+      <ul style="font-size: 1.4rem;">
+        <li style="color: #ef4444;">❌ Green checkmark or red X</li>
+        <li style="color: #ef4444;">❌ "Try again"</li>
+        <li style="color: #ef4444;">❌ No insight into WHY it's wrong</li>
+        <li style="color: #ef4444;">❌ No scaffolding of understanding</li>
+        <li style="color: #ef4444;">❌ Binary: right or wrong only</li>
+      </ul>
+      <p class="emphasis" style="margin-top: 2rem;">This hasn't changed in 100 years.</p>
+      <p style="font-size: 1.6rem;">Even modern apps just digitize the physical tool.</p>
+      <p style="font-size: 1.8rem; color: #ffd700; font-weight: 600; margin-top: 1rem;">No one has reimagined the pedagogy.</p>
+    </div>
+
+    <!-- Slide 12 -->
+    <div class="slide">
+      <h2>Our Innovation</h2>
+      <h3>ST Math Approach (Never Been Done)</h3>
+      <div class="two-column" style="font-size: 1.3rem;">
+        <div>
+          <p class="column-header">Instead of:</p>
+          <p>"What do you add to 3 to make 5?"</p>
+          <p>Student: "Uh... 2?"</p>
+          <p>Teacher: "Correct. Next question."</p>
+        </div>
+        <div>
+          <p class="column-header">We do:</p>
+          <p>Visual puzzle: Column with space for 5 units</p>
+          <p>3 units filled with color</p>
+          <p>Student drags pieces to complete</p>
+          <p>Only correct complement fits!</p>
+          <p style="color: #4ade80; font-weight: 600;">Student discovers: 2 fits perfectly!</p>
+        </div>
+      </div>
+      <p class="emphasis">Discovery learning, not memorization.</p>
+    </div>
+
+    <!-- Slide 13 -->
+    <div class="slide">
+      <h2>Formative Feedback Example</h2>
+      <h3>When a Student Gets It Wrong:</h3>
+      <div class="two-column" style="font-size: 1.3rem;">
+        <div>
+          <p class="column-header" style="color: #ef4444;">Traditional:</p>
+          <p>• Red X</p>
+          <p>• "Try again"</p>
+          <p>• Student confused</p>
+          <p>• Random movements</p>
+        </div>
+        <div>
+          <p class="column-header" style="color: #4ade80;">Our Approach:</p>
+          <p>• Show slow-motion animation</p>
+          <p>• Highlight spatial constraints</p>
+          <p>• Show WHY strategy works</p>
+          <p>• Student tries with understanding</p>
+        </div>
+      </div>
+      <p class="emphasis">Progressive hints. Build mental models.</p>
+    </div>
+
+    <!-- Slide 14 -->
+    <div class="slide">
+      <h2>Progressive Visualization Path</h2>
+      <h3>From Concrete to Mental (Gradual Scaffolding)</h3>
+      <div style="font-size: 1.3rem;">
+        <p><strong style="color: #ffd700;">Level 1:</strong> Full soroban visible - All beads shown, full support</p>
+        <p><strong style="color: #ffd700;">Level 2:</strong> Some beads fade - Student "remembers" positions</p>
+        <p><strong style="color: #ffd700;">Level 3:</strong> Only outlines - Spatial memory + calculation</p>
+        <p><strong style="color: #ffd700;">Level 4:</strong> Flash challenges - Numbers appear briefly, forces mental imagery</p>
+        <p><strong style="color: #ffd700;">Level 5:</strong> Pure mental - No visual soroban at all</p>
+      </div>
+      <p class="emphasis" style="margin-top: 2rem;">Traditional: "Just visualize it"<br>We provide: The pathway</p>
+    </div>
+
+    <!-- Slide 15 -->
+    <div class="slide">
+      <h2>What We've Built So Far</h2>
+      <h3>Working Curriculum Levels:</h3>
+      <ul style="font-size: 1.4rem;">
+        <li style="color: #4ade80;">Number Reading/Representation (4-digit matching)</li>
+        <li style="color: #4ade80;">Simple Addition (Visual feedback)</li>
+        <li style="color: #fbbf24;">5s Complements (Coming - critical foundation)</li>
+        <li style="color: #fbbf24;">10s Complements (Coming - making ten)</li>
+        <li style="color: #4ade80;">Multi-digit Addition (Dynamic expansion)</li>
+        <li style="color: #fbbf24;">Subtraction (Coming soon)</li>
+        <li style="color: #4ade80;">Multiplication (Symbolic 2×2 method)</li>
+        <li style="color: #fbbf24;">Division (Future)</li>
+      </ul>
+      <p class="emphasis">4 of 8 levels working. Foundation is solid.</p>
+    </div>
+
+    <!-- Slide 16 -->
+    <div class="slide">
+      <h2>The Market Opportunity</h2>
+      <h3>By The Numbers:</h3>
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-number">134+</div>
+          <div class="stat-label">PubMed Studies</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">20M</div>
+          <div class="stat-label">K-5 Students (US)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">100M+</div>
+          <div class="stat-label">Global Market</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">5M+</div>
+          <div class="stat-label">ELL Students (US)</div>
+        </div>
+      </div>
+      <p class="emphasis" style="margin-top: 2rem;">No credible US EdTech player has entered with modern pedagogy.</p>
+    </div>
+
+    <!-- Slide 17 -->
+    <div class="slide">
+      <h2>Competitive Advantage</h2>
+      <h3>Why Now? Why Us?</h3>
+      <div class="highlight-box" style="margin-bottom: 1.5rem;">
+        <p style="font-size: 1.5rem; font-weight: 600;">The Gap:</p>
+        <p>Traditional centers (not scalable) • Basic apps (no pedagogy) • Textbooks (unchanged for decades)</p>
+      </div>
+      <ul style="font-size: 1.4rem;">
+        <li>Formative feedback expertise</li>
+        <li>Visual/spatial learning design</li>
+        <li>Research credibility</li>
+        <li>Proven pedagogy (ST Math approach)</li>
+        <li>Touch-optimized for modern devices</li>
+        <li>Multi-sensory (haptics, audio ready)</li>
+      </ul>
+      <p class="emphasis">Applying proven methods to an untapped space.</p>
+    </div>
+
+    <!-- Slide 18 -->
+    <div class="slide">
+      <h2>Student Benefits</h2>
+      <h3>Why This Matters:</h3>
+      <div class="two-column" style="font-size: 1.3rem;">
+        <div>
+          <p class="column-header">Cognitive Development:</p>
+          <p>• Enhanced visuospatial working memory</p>
+          <p>• Foundation for geometry, algebra</p>
+          <p>• Pattern recognition abilities</p>
+          <p>• Mental simulation skills</p>
+        </div>
+        <div>
+          <p class="column-header">Academic Performance:</p>
+          <p>• Stronger "number sense"</p>
+          <p>• Better problem-solving</p>
+          <p>• Improved geometry/algebra</p>
+          <p>• Spatial reasoning gains</p>
+        </div>
+      </div>
+      <p class="emphasis" style="margin-top: 1.5rem;">21st Century Skills: Visualization • Mental modeling • Spatial memory</p>
+    </div>
+
+    <!-- Slide 19 -->
+    <div class="slide">
+      <div class="center-text">
+        <h2>The Unique Value Proposition</h2>
+        <p style="font-size: 1.8rem; margin: 2rem 0;">What We're Really Building:</p>
+        <p style="font-size: 2rem; line-height: 1.5; margin-bottom: 1rem;">Not a calculator app.</p>
+        <p style="font-size: 2rem; line-height: 1.5; margin-bottom: 2rem;">Not a math drill tool.</p>
+        <p class="emphasis" style="font-size: 2.5rem;">A spatial reasoning development platform that happens to teach arithmetic.</p>
+        <p style="font-size: 1.6rem; margin-top: 2rem; font-style: italic;">The calculation is the vehicle.<br>The brain development is the destination.</p>
+      </div>
+    </div>
+
+    <!-- Slide 20 -->
+    <div class="slide">
+      <h2>Try It Yourself</h2>
+      <h3>Interactive Demo Time</h3>
+      <div class="highlight-box">
+        <p style="font-size: 1.6rem; font-weight: 600; margin-bottom: 1rem;">4 Working Levels:</p>
+        <p style="font-size: 1.4rem;">1. Number Reading - Match 4-digit numbers</p>
+        <p style="font-size: 1.4rem;">2. Simple Addition - Visual feedback</p>
+        <p style="font-size: 1.4rem;">3. Multi-digit Addition - Dynamic expansion</p>
+        <p style="font-size: 1.4rem;">4. Multiplication - Symbolic 2×2 method</p>
+      </div>
+      <p class="emphasis" style="margin-top: 2rem;">Experience the formative feedback firsthand.</p>
+      <p style="font-size: 1.4rem; margin-top: 1.5rem; text-align: center;">QR codes or demo links here →</p>
+    </div>
+
+    <!-- Slide 21 -->
+    <div class="slide">
+      <h2>The Big Picture</h2>
+      <h3>Why This Matters:</h3>
+      <div style="font-size: 1.4rem; line-height: 1.8;">
+        <p><strong style="color: #ffd700;">The Problem:</strong> US students struggle with spatial reasoning</p>
+        <p><strong style="color: #ffd700;">The Evidence:</strong> 134+ studies show brain enhancements</p>
+        <p><strong style="color: #ffd700;">The Gap:</strong> High-performing countries use this. US dismisses it.</p>
+        <p><strong style="color: #ffd700;">The Innovation:</strong> Apply modern pedagogy to unlock benefits</p>
+        <p><strong style="color: #ffd700;">The Impact:</strong> Proven pathway to spatial reasoning development</p>
+      </div>
+      <p class="emphasis" style="margin-top: 2rem; text-align: center;">Let's bring this to students who need it most.</p>
+    </div>
+
+    <!-- Slide 22 -->
+    <div class="slide">
+      <div class="center-text">
+        <h2>Discussion & Questions</h2>
+        <ul style="text-align: left; max-width: 900px; margin: 2rem auto; font-size: 1.5rem;">
+          <li>What did you notice in the demos?</li>
+          <li>How does this compare to traditional math tools?</li>
+          <li>What populations could benefit most?</li>
+          <li>Questions or concerns?</li>
+          <li>How does this fit our broader mission?</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="slide-number">
+    <span id="current-slide">1</span> / <span id="total-slides">22</span>
+  </div>
+
+  <div class="navigation">
+    <button class="nav-btn" id="prev-btn" onclick="prevSlide()">← Previous</button>
+    <button class="nav-btn" id="next-btn" onclick="nextSlide()">Next →</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    document.getElementById('total-slides').textContent = totalSlides;
+
+    function showSlide(n) {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (n + totalSlides) % totalSlides;
+      slides[currentSlide].classList.add('active');
+
+      document.getElementById('current-slide').textContent = currentSlide + 1;
+
+      // Update URL hash
+      window.location.hash = `slide-${currentSlide + 1}`;
+
+      // Update button states
+      document.getElementById('prev-btn').disabled = currentSlide === 0;
+      document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        showSlide(currentSlide + 1);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        showSlide(currentSlide - 1);
+      }
+    }
+
+    // Navigate to slide from URL hash
+    function goToSlideFromHash() {
+      const hash = window.location.hash;
+      if (hash.startsWith('#slide-')) {
+        const slideNum = parseInt(hash.replace('#slide-', ''), 10);
+        if (slideNum >= 1 && slideNum <= totalSlides) {
+          showSlide(slideNum - 1);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Listen for hash changes (back/forward buttons, direct URL changes)
+    window.addEventListener('hashchange', goToSlideFromHash);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // Initialize - check for hash first, otherwise start at slide 1
+    if (!goToSlideFromHash()) {
+      showSlide(0);
+    }
+
+    // Expose navigation function globally for external control
+    window.goToSlide = function(slideNumber) {
+      if (slideNumber >= 1 && slideNumber <= totalSlides) {
+        showSlide(slideNumber - 1);
+      }
+    };
+  </script>
+
+</body>
+</html>

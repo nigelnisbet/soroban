@@ -12,18 +12,19 @@ import { sounds } from '../../utils/sounds';
 
 interface NumberMatchingProps {
   onBack: () => void;
+  initialScore?: number;
 }
 
 const VERSION = 'v1.2.0-dev1';
 
-export function NumberMatching({ onBack }: NumberMatchingProps) {
+export function NumberMatching({ onBack, initialScore = 0 }: NumberMatchingProps) {
   const [targetNumber, setTargetNumber] = useState(5);
   const [previousNumber, setPreviousNumber] = useState<number | null>(null);
   const [sorobanValue, setSorobanValue] = useState(0);
   const [onesValue, setOnesValue] = useState(0);
   const [tensValue, setTensValue] = useState(0);
   const [resetKey, setResetKey] = useState(0);
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(initialScore);
   const [problemNumber, setProblemNumber] = useState(1);
 
   // Feedback state
